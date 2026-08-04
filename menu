@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قائمة الطعام الذكية</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            padding-bottom: 80px;
+        }
+        .header {
+            background-color: #fff;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 { color: #d35400; font-size: 22px; margin-bottom: 5px; }
+        .table-badge {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .menu-container { max-width: 600px; margin: 20px auto; padding: 0 10px; }
+        .category-title {
+            color: #d35400; font-size: 18px; margin: 25px 0 15px 0;
+            border-right: 4px solid #d35400; padding-right: 10px;
+        }
+
+        .dish-card {
+            background: #fff; border-radius: 12px; overflow: hidden;
+            margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .dish-img { width: 100%; height: 220px; object-fit: cover; display: block; }
+        .dish-content { padding: 15px; }
+        .dish-title { font-size: 18px; font-weight: bold; margin-bottom: 5px; display: flex; justify-content: space-between; }
+        .dish-price { color: #27ae60; font-weight: bold; }
+        .dish-desc { color: #666; font-size: 14px; margin-bottom: 15px; line-height: 1.5; }
+        
+        .add-btn {
+            width: 100%; padding: 12px; background: #d35400; color: white; border: none;
+            border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer;
+        }
+        .add-btn:active { background: #e67e22; }
+
+        .cart-fab {
+            position: fixed; bottom: 20px; left: 20px; width: 70px; height: 70px;
+            background: #27ae60; color: white; border-radius: 50%; border: none;
+            font-size: 30px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            cursor: pointer; z-index: 999; display: flex; align-items: center; justify-content: center;
+        }
+        .cart-badge {
+            position: absolute; top: -5px; right: -5px; background: #e74c3c; color: white;
+            font-size: 14px; width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+
+        .cart-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: flex-end;
+        }
+        .cart-content {
+            background: #fff; width: 100%; max-height: 85vh; border-radius: 20px 20px 0 0;
+            padding: 20px; overflow-y: auto;
+        }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .cart-header h2 { font-size: 22px; }
+        .close-btn { font-size: 24px; background: none; border: none; cursor: pointer; color: #999; }
+        
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 0; border-bottom: 1px solid #eee;
+        }
+        .item-details { flex: 1; }
+        .item-name { font-weight: bold; font-size: 16px; }
+        .item-price { color: #666; font-size: 14px; }
+        
+        .qty-controls { display: flex; align-items: center; gap: 15px; }
+        .qty-btn {
+            width: 30px; height: 30px; background: #eee; border: none; border-radius: 50%;
+            font-size: 18px; cursor: pointer; font-weight: bold;
+        }
+        .qty-val { font-size: 18px; font-weight: bold; min-width: 20px; text-align: center; }
+
+        .cart-total {
+            margin-top: 20px; padding-top: 20px; border-top: 2px solid #333;
+            display: flex; justify-content: space-between; font-size: 22px; font-weight: bold;
+        }
+        
+        .send-order-btn {
+            width: 100%; padding: 15px; background: #27ae60; color: white; border: none;
+            border-radius: 10px; font-size: 18px; font-weight: bold; margin-top: 20px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🍽️ اسم مطعمك</h1>
+        <div class="table-badge" id="tableDisplay">جاري تحميل رقم الطاولة...</div>
+    </div>
+
+    <div class="menu-container">
+        <div class="category-title">الأطباق الرئيسية</div>
+
+        <div class="dish-card">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=800&q=80" class="dish-img">
+            <div class="dish-content">
+                <div class="dish-title">
+                    <span>Open Beef Wellington</span>
+                    <span class="dish-price">120 درهم</span>
+                </div>
+                <p class="dish-desc">لحم بقري محشو بفطر، بطاطا، باتيه، وعجينة مقرمشة.</p>
+                <button class="add-btn" onclick="addToCart('Open Beef Wellington', 120)">+ أضف إلى السلة</button>
+            </div>
+        </div>
+
+        <div class="dish-card">
+            <img src="https://images.unsplash.com/photo-1535140728325-a4d3707eee61?w=800&q=80" class="dish-img">
+            <div class="dish-content">
+                <div class="dish-title">
+                    <span>Pan Fried Snapper</span>
+                    <span class="dish-price">90 درهم</span>
+                </div>
+                <p class="dish-desc">سمك سنابر مقلي مع سلطة وزيتون وصوص الزعفران.</p>
+                <button class="add-btn" onclick="addToCart('Pan Fried Snapper', 90)">+ أضف إلى السلة</button>
+            </div>
+        </div>
+
+        <div class="dish-card">
+            <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80" class="dish-img">
+            <div class="dish-content">
+                <div class="dish-title">
+                    <span>Tandoori Prawns</span>
+                    <span class="dish-price">110 درهم</span>
+                </div>
+                <p class="dish-desc">جمبري تندوري مشوي مع صلصة النعناع والمانجو.</p>
+                <button class="add-btn" onclick="addToCart('Tandoori Prawns', 110)">+ أضف إلى السلة</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="cart-fab" onclick="openCart()">
+        🛒
+        <span class="cart-badge" id="cartCount" style="display:none;">0</span>
+    </button>
+
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>سلة الطلبات</h2>
+                <button class="close-btn" onclick="closeCart()">✖</button>
+            </div>
+
+            <div id="cartItems"></div>
+
+            <div class="cart-total">
+                <span>المجموع الكلي:</span>
+                <span id="totalPrice">0 درهم</span>
+            </div>
+
+            <button class="send-order-btn" onclick="sendOrder()">إرسال الطلب للمطبخ عبر واتساب</button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let tableNumber = "غير محدد";
+
+        // 1. قراءة رقم الطاولة من رابط الـ QR Code
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const table = urlParams.get('table');
+            
+            if (table) {
+                tableNumber = table;
+                document.getElementById('tableDisplay').innerText = "📍 طاولتك رقم: " + tableNumber;
+            } else {
+                document.getElementById('tableDisplay').innerText = "⚠️ خطأ: كود QR غير صحيح";
+                document.getElementById('tableDisplay').style.background = "#e74c3c";
+            }
+        };
+
+        function addToCart(name, price) {
+            let existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({ name: name, price: price, qty: 1 });
+            }
+            updateCartUI();
+        }
+
+        function changeQty(name, delta) {
+            let item = cart.find(item => item.name === name);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    cart = cart.filter(i => i.name !== name);
+                }
+                updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const cartItemsDiv = document.getElementById('cartItems');
+            const totalCountSpan = document.getElementById('cartCount');
+            const totalPriceSpan = document.getElementById('totalPrice');
+
+            let totalQty = 0;
+            let totalAmount = 0;
+            cartItemsDiv.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">السلة فارغة</p>';
+                totalCountSpan.style.display = 'none';
+            } else {
+                totalCountSpan.style.display = 'flex';
+                
+                cart.forEach(item => {
+                    totalQty += item.qty;
+                    totalAmount += (item.price * item.qty);
+
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'cart-item';
+                    itemDiv.innerHTML = `
+                        <div class="item-details">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-price">${item.price} درهم</div>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="qty-btn" onclick="changeQty('${item.name}', -1)">-</button>
+                            <span class="qty-val">${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty('${item.name}', 1)">+</button>
+                        </div>
+                    `;
+                    cartItemsDiv.appendChild(itemDiv);
+                });
+            }
+
+            totalCountSpan.innerText = totalQty;
+            totalPriceSpan.innerText = totalAmount + " درهم";
+        }
+
+        function openCart() { document.getElementById('cartModal').style.display = 'flex'; }
+        function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
+
+        function sendOrder() {
+            if (tableNumber === "غير محدد") {
+                alert("خطأ في تحديد رقم الطاولة!");
+                return;
+            }
+            if (cart.length === 0) {
+                alert("السلة فارغة!");
+                return;
+            }
+
+            let totalAmount = 0;
+            let message = `🍽️ *طلب جديد - طاولة رقم: ${tableNumber}*\n---------------------------------\n`;
+            
+            cart.forEach(item => {
+                let subtotal = item.price * item.qty;
+                totalAmount += subtotal;
+                message += `• ${item.name} (الكمية: ${item.qty}) = ${subtotal} درهم\n`;
+            });
+
+            message += `---------------------------------\n💰 *المجموع الكلي: ${totalAmount} درهم*`;
+
+            let phoneNumber = "212626311890"; 
+            let encodedMessage = encodeURIComponent(message);
+            let whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+
+            window.open(whatsappUrl, '_blank');
+
+            // تفريغ السلة بعد الإرسال
+            cart = [];
+            updateCartUI();
+            closeCart();
+        }
+
+        updateCartUI();
+    </script>
+
+</body>
+</html>
