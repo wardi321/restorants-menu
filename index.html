@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#e5383b"/>
+<title>SmashBite • Fast Food QR Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e5383b; --red-dark:#ba181b; --yellow:#ffb703; --orange:#fb8500;
+  --bg:#fff8ef; --card:#fff; --ink:#221515; --muted:#8a7373; --green:#2a9d8f;
+  --radius:18px; --shadow:0 6px 18px rgba(60,20,20,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body.lock{overflow:hidden}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:120px}
+
+/* ---------- sticky header ---------- */
+.sticky{position:sticky;top:0;z-index:40;background:var(--bg);box-shadow:0 1px 0 #f0dfc9}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px 8px}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(135deg,var(--yellow),var(--orange));box-shadow:var(--shadow)}
+.top h1{font-size:20px;font-weight:900;letter-spacing:.3px}
+.table{display:inline-block;font-size:11px;font-weight:800;background:#ffe8c2;color:#8a5200;
+  padding:2px 10px;border-radius:99px;margin-top:2px}
+.search{padding:0 16px 10px}
+.search input{width:100%;border:2px solid #f0dfc9;background:#fff;border-radius:99px;
+  padding:10px 18px;font:700 14px 'Nunito';outline:none}
+.search input:focus{border-color:var(--yellow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:2px solid #f0dfc9;background:#fff;border-radius:99px;
+  padding:7px 14px;font:800 13px 'Nunito';color:var(--muted);cursor:pointer}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-dark)}
+
+/* ---------- hero ---------- */
+.hero{margin:4px 16px 6px;border-radius:20px;padding:16px 18px;color:#fff;
+  background:linear-gradient(120deg,var(--red),var(--orange));
+  display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.hero .em{font-size:38px}
+.hero b{font-size:16px;font-weight:900;display:block}
+.hero span{font-size:12px;font-weight:700;opacity:.95}
+
+/* ---------- menu cards ---------- */
+.cat h2{margin:18px 16px 10px;font-size:17px;font-weight:900}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid #f3e3d3;border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:12px;margin:0 16px 12px;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.tile{width:86px;height:86px;min-width:86px;border-radius:16px;display:grid;place-items:center;
+  font-size:44px;background:linear-gradient(135deg,#fff3d6,#ffe0b3)}
+.info{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.info h3{font-size:15px;font-weight:800}
+.info p{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.35}
+.row1{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.row2{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.price{color:var(--red-dark);font-weight:900;font-size:15px}
+.bdg{font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.bdg.pop{background:#fff3cd;color:#946300}.bdg.spicy{background:#ffe1e1;color:#b31217}
+.bdg.veg{background:#e0f5ef;color:#147a63}.bdg.new{background:#e7f0ff;color:#1c62d1}
+.actions{min-height:34px;display:flex;align-items:center}
+.add{background:var(--red);color:#fff;border:none;border-radius:12px;padding:8px 18px;
+  font:900 13px 'Nunito';cursor:pointer;box-shadow:0 4px 0 var(--red-dark)}
+.add:active{transform:translateY(2px);box-shadow:0 2px 0 var(--red-dark)}
+.step{display:flex;align-items:center;gap:9px;background:var(--red);color:#fff;border-radius:12px;
+  padding:4px 10px;box-shadow:0 3px 0 var(--red-dark)}
+.step button{background:none;border:none;color:#fff;font-size:16px;font-weight:900;cursor:pointer;padding:2px}
+.step b{min-width:14px;text-align:center}
+.empty{text-align:center;color:var(--muted);font-weight:800;padding:40px 0}
+
+/* ---------- cart bar / sheet ---------- */
+.cartbar{position:fixed;bottom:16px;left:16px;right:16px;max-width:528px;margin:0 auto;z-index:60;
+  background:var(--red);color:#fff;border:none;border-radius:16px;padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;font:900 15px 'Nunito';
+  box-shadow:0 10px 24px rgba(187,24,27,.4);cursor:pointer;transform:translateY(150%);transition:.35s}
+.cartbar.show{transform:translateY(0)}
+.cartbar .n{background:#fff;color:var(--red);border-radius:99px;padding:2px 9px;margin-right:8px}
+.backdrop{position:fixed;inset:0;background:rgba(30,10,10,.45);opacity:0;pointer-events:none;transition:.3s;z-index:70}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;bottom:0;left:50%;transform:translate(-50%,100%);width:min(560px,100%);z-index:80;
+  background:#fff;border-radius:24px 24px 0 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom));
+  max-height:82vh;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+.sheet.show{transform:translate(-50%,0)}
+.handle{width:44px;height:5px;border-radius:99px;background:#e8d8c6;margin:0 auto 10px}
+.sheet h2{font-size:17px;font-weight:900;margin-bottom:10px}
+.seg{display:flex;background:#f6e8da;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:none;background:transparent;padding:8px;border-radius:10px;
+  font:800 13px 'Nunito';color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.list{overflow:auto;flex:1}
+.crow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #f0dfc9}
+.crow .t{width:46px;height:46px;min-width:46px;border-radius:12px;display:grid;place-items:center;
+  font-size:24px;background:linear-gradient(135deg,#fff3d6,#ffe0b3)}
+.crow .nm{flex:1;font-size:13px;font-weight:800}
+.crow .nm small{display:block;color:var(--muted);font-weight:700}
+.totals{padding-top:10px;font-size:13px;font-weight:700;color:var(--muted)}
+.totals div{display:flex;justify-content:space-between;padding:2px 0}
+.totals .grand{color:var(--ink);font-size:16px;font-weight:900}
+.checkout{margin-top:12px;width:100%;border:none;background:var(--green);color:#fff;border-radius:14px;
+  padding:14px;font:900 15px 'Nunito';cursor:pointer;box-shadow:0 4px 0 #1d7268}
+.checkout:active{transform:translateY(2px);box-shadow:0 2px 0 #1d7268}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#221515;color:#fff;
+  border-radius:99px;padding:9px 18px;font:800 13px 'Nunito';opacity:0;pointer-events:none;transition:.3s;z-index:90}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:20px 0 8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sticky">
+    <div class="top">
+      <div class="logo">🍔</div>
+      <div><h1>SmashBite</h1><span class="table" id="tableNo">Table 12 • Dine‑in</span></div>
+    </div>
+    <div class="search"><input id="search" placeholder="🔍 Search burgers, fries, shakes…"></div>
+    <nav class="chips" id="chips"></nav>
+  </div>
+
+  <div class="hero"><span class="em">🍟</span><div><b>FREE fries on orders over $15!</b><span>Auto‑applied at checkout • Code QR10</span></div></div>
+
+  <main id="menu"></main>
+  <footer>Scan • Tap • Eat 😋 — powered by SmashBite QR Menu</footer>
+</div>
+
+<button class="cartbar" id="cartbar"></button>
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet">
+  <div class="handle"></div>
+  <h2>Your Order </h2>
+  <div class="seg"><button class="on" data-type="Dine‑in">🍽 Dine‑in</button><button data-type="Takeaway">🥡 Takeaway</button></div>
+  <div class="list" id="cartItems"></div>
+  <div class="totals" id="totals"></div>
+  <button class="checkout" id="checkout">Place Order</button>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ EDIT YOUR MENU HERE ============ */
+const MENU=[
+ {id:'combos',name:'Combos',icon:'🎁',items:[
+  {id:'c1',name:'Family Feast Box',desc:'2 smash burgers, 2 fries, 6 wings & 2 drinks',price:24.99,emoji:'🎁',tags:['pop']},
+  {id:'c2',name:'Duo Deal',desc:'2 classic burgers + 1 fries + 2 colas',price:15.99,emoji:'💛'},
+  {id:'c3',name:'Solo Saver',desc:'Any burger + regular fries + a drink',price:8.99,emoji:'🍱'}]},
+ {id:'burgers',name:'Burgers',icon:'🍔',items:[
+  {id:'b1',name:'Classic Smash',desc:'Beef patty, cheddar, pickles, house sauce',price:5.49,emoji:'🍔',tags:['pop']},
+  {id:'b2',name:'Double Bacon Blaze',desc:'Two patties, crispy bacon, jalapeño, chipotle mayo',price:7.99,emoji:'🥓',tags:['spicy']},
+  {id:'b3',name:'Crispy Chicken Burger',desc:'Buttermilk fried chicken, slaw, honey mustard',price:6.29,emoji:'🍗'},
+  {id:'b4',name:'Veggie Garden Melt',desc:'Plant patty, avocado, tomato, melted mozzarella',price:5.99,emoji:'🥬',tags:['veg']}]},
+ {id:'chicken',name:'Chicken',icon:'🍗',items:[
+  {id:'k1',name:'Crispy Tenders (3pc)',desc:'Golden fried, with your choice of dip',price:5.79,emoji:'🍗'},
+  {id:'k2',name:'Hot Wings (6pc)',desc:'Tossed in fiery buffalo sauce',price:6.49,emoji:'',tags:['spicy','pop']},
+  {id:'k3',name:'Popcorn Bites',desc:'Bite‑size crunchy chicken, perfect for sharing',price:4.49,emoji:'🍿'},
+  {id:'k4',name:'Grilled Skewers',desc:'Char‑grilled chicken, smoky BBQ glaze',price:6.99,emoji:'🍢',tags:['new']}]},
+ {id:'sides',name:'Sides',icon:'🍟',items:[
+  {id:'s1',name:'Golden Fries',desc:'Crispy outside, fluffy inside, sea salt',price:2.99,emoji:'🍟',tags:['pop']},
+  {id:'s2',name:'Loaded Cheese Fries',desc:'Melted cheddar, bacon bits, sour cream',price:4.79,emoji:'🧀'},
+  {id:'s3',name:'Onion Rings',desc:'Thick‑cut, beer‑battered, smoking hot',price:3.49,emoji:'🧅'},
+  {id:'s4',name:'Fresh Coleslaw',desc:'Crunchy cabbage & carrot, creamy dressing',price:2.49,emoji:'🥗',tags:['veg']}]},
+ {id:'wraps',name:'Dogs & Wraps',icon:'🌭',items:[
+  {id:'w1',name:'Classic Hot Dog',desc:'Beef frank, mustard, ketchup, crispy onions',price:4.29,emoji:'🌭'},
+  {id:'w2',name:'Jumbo Chili Dog',desc:'Jumbo frank, hot chili, cheddar, jalapeños',price:5.49,emoji:'🌭',tags:['spicy']},
+  {id:'w3',name:'Grilled Chicken Wrap',desc:'Char‑grilled chicken, lettuce, ranch',price:6.19,emoji:'🌯'},
+  {id:'w4',name:'Falafel Wrap',desc:'Crispy falafel, hummus, fresh veggies',price:5.49,emoji:'🧆',tags:['veg']}]},
+ {id:'drinks',name:'Drinks',icon:'🥤',items:[
+  {id:'d1',name:'Fountain Soda',desc:'Cola, lemon‑lime or orange — free refills',price:1.99,emoji:'🥤'},
+  {id:'d2',name:'Fresh Lemonade',desc:'Squeezed daily, lightly sparkling',price:2.79,emoji:'🍋',tags:['veg']},
+  {id:'d3',name:'Peach Iced Tea',desc:'Cold‑brewed, real peach syrup',price:2.49,emoji:'🧃'},
+  {id:'d4',name:'Thick Milkshake',desc:'Chocolate, strawberry or vanilla',price:3.99,emoji:'🥛',tags:['pop']},
+  {id:'d5',name:'Mineral Water',desc:'Chilled 500ml bottle',price:0.99,emoji:'💧'}]},
+ {id:'desserts',name:'Desserts',icon:'🍦',items:[
+  {id:'e1',name:'Soft‑Serve Cone',desc:'Creamy vanilla, crispy waffle cone',price:1.99,emoji:'🍦'},
+  {id:'e2',name:'Brownie Sundae',desc:'Warm brownie, choc sauce, ice cream',price:4.29,emoji:'🍫',tags:['pop']},
+  {id:'e3',name:'Apple Pie Bites',desc:'Cinnamon‑sugar dusted, piping hot',price:3.49,emoji:'🥧'},
+  {id:'e4',name:'Glazed Donut',desc:'Classic ring with sweet glaze',price:2.29,emoji:'🍩'}]}
+];
+/* ============================================= */
+const $=s=>document.querySelector(s), fmt=n=>'$'+n.toFixed(2), TAX=.085;
+const ALL={}; MENU.forEach(c=>c.items.forEach(i=>ALL[i.id]=i));
+const cart=new Map(); let orderType='Dine‑in';
+
+const params=new URLSearchParams(location.search);
+$('#tableNo').textContent='Table '+(params.get('table')||12)+' • Dine‑in';
+
+/* chips */
+$('#chips').innerHTML=MENU.map(c=>`<button class="chip" data-go="${c.id}">${c.icon} ${c.name}</button>`).join('');
+
+const TAG={pop:'⭐ Popular',spicy:'🌶 Spicy',veg:'🌱 Veg',new:'✨ New'};
+function card(it,i){
+  const el=document.createElement('article'); el.className='card'; el.style.animationDelay=(i*.04)+'s';
+  el.innerHTML=`<div class="tile">${it.emoji}</div><div class="info">
+    <div class="row1"><h3>${it.name}</h3><span>${(it.tags||[]).map(t=>`<span class="bdg ${t}">${TAG[t]}</span>`).join(' ')}</span></div>
+    <p>${it.desc}</p>
+    <div class="row2"><strong class="price">${fmt(it.price)}</strong><span class="actions" data-for="${it.id}"></span></div></div>`;
+  return el;
+}
+function renderMenu(q=''){
+  const wrap=$('#menu'); wrap.innerHTML=''; let any=false;
+  MENU.forEach(cat=>{
+    const items=cat.items.filter(it=>!q||(it.name+it.desc).toLowerCase().includes(q));
+    if(!items.length)return; any=true;
+    const sec=document.createElement('section'); sec.className='cat'; sec.id='cat-'+cat.id;
+    sec.innerHTML=`<h2>${cat.icon} ${cat.name}</h2>`;
+    items.forEach((it,i)=>sec.appendChild(card(it,i))); wrap.appendChild(sec);
+  });
+  if(!any)wrap.innerHTML='<p class="empty">😕 Nothing found…</p>';
+  Object.keys(ALL).forEach(syncActions); spy();
+}
+const stepHTML=(id,q)=>`<div class="step"><button data-dec="${id}">−</button><b>${q}</b><button data-inc="${id}">+</button></div>`;
+function syncActions(id){
+  const q=cart.get(id)||0;
+  document.querySelectorAll(`[data-for="${id}"]`).forEach(b=>b.innerHTML=q?stepHTML(id,q):`<button class="add" data-add="${id}">ADD +</button>`);
+}
+function updateCart(){
+  let count=0,sub=0; cart.forEach((q,id)=>{count+=q;sub+=ALL[id].price*q});
+  const bar=$('#cartbar');
+  bar.classList.toggle('show',count>0);
+  bar.innerHTML=`<span><span class="n">${count}</span> View Cart</span><span>${fmt(sub)} ›</span>`;
+  $('#cartItems').innerHTML=count?[...cart].map(([id,q])=>{const it=ALL[id];return `
+    <div class="crow"><div class="t">${it.emoji}</div>
+    <div class="nm">${it.name}<small>${fmt(it.price)} each</small></div>
+    ${stepHTML(id,q)}<strong style="min-width:52px;text-align:right">${fmt(it.price*q)}</strong></div>`}).join('')
+    :'<p class="empty">Your cart is empty </p>';
+  const tax=sub*TAX;
+  $('#totals').innerHTML=`<div><span>Subtotal</span><span>${fmt(sub)}</span></div>
+    <div><span>Tax (8.5%)</span><span>${fmt(tax)}</span></div>
+    <div class="grand"><span>Total</span><span>${fmt(sub+tax)}</span></div>`;
+  $('#checkout').textContent=count?`Place Order • ${fmt(sub+tax)}`:'Place Order';
+}
+const change=(id,d)=>{const q=(cart.get(id)||0)+d; q<=0?cart.delete(id):cart.set(id,q); syncActions(id); updateCart();};
+
+/* events */
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]'),i=e.target.closest('[data-inc]'),d=e.target.closest('[data-dec]'),g=e.target.closest('[data-go]');
+  if(a){change(a.dataset.add,1);toast('Added '+ALL[a.dataset.add].name+' ✅')}
+  if(i)change(i.dataset.inc,1); if(d)change(d.dataset.dec,-1);
+  if(g)goTo(g.dataset.go);
+});
+$('#search').addEventListener('input',e=>renderMenu(e.target.value.trim().toLowerCase()));
+function goTo(id){
+  const el=document.getElementById('cat-'+id); if(!el)return;
+  const h=document.querySelector('.sticky').offsetHeight;
+  window.scrollTo({top:el.getBoundingClientRect().top+scrollY-h-8,behavior:'smooth'});
+}
+let obs; function spy(){
+  obs&&obs.disconnect();
+  obs=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){
+    document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.go===en.target.id.slice(4)));
+  }}),{rootMargin:'-30% 0px -60% 0px'});
+  document.querySelectorAll('.cat').forEach(s=>obs.observe(s));
+}
+/* sheet */
+const open=v=>{$('#sheet').classList.toggle('show',v);$('#backdrop').classList.toggle('show',v);document.body.classList.toggle('lock',v)};
+$('#cartbar').onclick=()=>open(true); $('#backdrop').onclick=()=>open(false);
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); orderType=b.dataset.type;
+});
+$('#checkout').onclick=()=>{ if(!cart.size)return toast('Cart is empty 😅');
+  const n=Math.floor(100+Math.random()*900); cart.clear(); Object.keys(ALL).forEach(syncActions); updateCart(); open(false);
+  toast(`Order #${n} (${orderType}) placed! 🎉`);
+};
+let tT; function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1800)}
+
+renderMenu(); updateCart();
+</script>
+</body>
+</html>
